@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Professor — Shockers Gym</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="index.html">
+      <img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'">
+      <span>SHOCKERS GYM</span>
+    </a>
+    <div style="flex:1"></div>
+    <div class="navbar-actions">
+      <span style="color:var(--gray-light);font-size:.85rem;font-family:var(--font-title)">
+        👤 <span id="user-name-display">Professor</span>
+      </span>
+      <button class="btn btn-ghost btn-sm" data-logout>Sair</button>
+    </div>
+    <button class="navbar-hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Menu Principal</div>
+        <ul class="sidebar-nav">
+          <li><a href="#" class="active" onclick="showPage('dashboard',this)">
+            <span class="nav-icon">📊</span> Dashboard
+          </a></li>
+          <li><a href="#" onclick="showPage('alunos',this)">
+            <span class="nav-icon">👥</span> Meus Alunos
+          </a></li>
+          <li><a href="#" onclick="showPage('treinos',this)">
+            <span class="nav-icon">🏋️</span> Treinos
+          </a></li>
+          <li><a href="#" onclick="showPage('pagamentos',this)">
+            <span class="nav-icon">💳</span> Mensalidades
+          </a></li>
+        </ul>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Outros</div>
+        <ul class="sidebar-nav">
+          <li><a href="index.html"><span class="nav-icon">🌐</span> Site Público</a></li>
+          <li><a href="#" data-logout><span class="nav-icon">🚪</span> Sair</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- ─── PAGE: DASHBOARD ─────────────────────────────── -->
+      <div id="page-dashboard">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard <span>Professor</span></h1>
+          <p class="page-subtitle">Visão geral dos seus alunos e atividades</p>
+        </div>
+
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-info"><div class="stat-value" id="stat-total">—</div><div class="stat-label">Total Alunos</div></div></div>
+          <div class="stat-card"><div class="stat-icon green">✓</div><div class="stat-info"><div class="stat-value" id="stat-ativos">—</div><div class="stat-label">Ativos</div></div></div>
+          <div class="stat-card"><div class="stat-icon red">⚠</div><div class="stat-info"><div class="stat-value" id="stat-bloqueados">—</div><div class="stat-label">Bloqueados</div></div></div>
+          <div class="stat-card"><div class="stat-icon">🏋️</div><div class="stat-info"><div class="stat-value" id="stat-treinos">—</div><div class="stat-label">Treinos Criados</div></div></div>
+          <div class="stat-card"><div class="stat-icon orange">💳</div><div class="stat-info"><div class="stat-value" id="stat-pendentes">—</div><div class="stat-label">Pgtos Pendentes</div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">👥</span> Alunos Recentes</div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('alunos',null)">Ver Todos</button>
+          </div>
+          <div class="table-wrap">
+            <table id="recent-alunos-table">
+              <thead><tr><th>Aluno</th><th>Plano</th><th>Status</th><th>Matrícula</th><th>Ações</th></tr></thead>
+              <tbody id="recent-alunos-body">
+                <tr><td colspan="5" class="loading-overlay"><div class="loading-spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: ALUNOS ────────────────────────────────── -->
+      <div id="page-alunos" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Meus <span>Alunos</span></h1>
+          <p class="page-subtitle">Gerencie o cadastro e status de seus alunos</p>
+        </div>
+
+        <div class="search-bar">
+          <input type="text" class="form-control" id="aluno-search"
+                 placeholder="🔍 Buscar aluno por nome ou CPF..."
+                 oninput="filterAlunos()">
+          <select class="form-control filter-select" id="aluno-filter-status" onchange="filterAlunos()">
+            <option value="">Todos os status</option>
+            <option value="ativo">Ativos</option>
+            <option value="bloqueado">Bloqueados</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Aluno</th><th>CPF</th><th>Plano</th><th>Unidade</th><th>Objetivo</th><th>Status</th><th>Matrícula</th><th>Ações</th></tr></thead>
+              <tbody id="alunos-body">
+                <tr><td colspan="8"><div class="loading-overlay"><div class="loading-spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: TREINOS ───────────────────────────────── -->
+      <div id="page-treinos" class="hidden">
+        <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+          <div>
+            <h1 class="page-title">Treinos <span>Personalizados</span></h1>
+            <p class="page-subtitle">Crie e gerencie treinos para seus alunos</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-novo-treino');loadExercicios()">
+            + Novo Treino
+          </button>
+        </div>
+
+        <div class="search-bar">
+          <input type="text" class="form-control" id="treino-search"
+                 placeholder="🔍 Buscar por aluno ou treino..." oninput="filterTreinos()">
+          <select class="form-control filter-select" id="treino-filter-aluno" onchange="filterTreinos()">
+            <option value="">Todos os alunos</option>
+          </select>
+        </div>
+
+        <div id="treinos-grid" style="display:grid;gap:16px">
+          <div class="loading-overlay"><div class="loading-spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: PAGAMENTOS ────────────────────────────── -->
+      <div id="page-pagamentos" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Mensalidades <span>dos Alunos</span></h1>
+          <p class="page-subtitle">Acompanhe o status de pagamento dos seus alunos</p>
+        </div>
+
+        <div class="search-bar">
+          <select class="form-control filter-select" id="pg-filter-status" onchange="filterPagamentos()">
+            <option value="">Todos os status</option>
+            <option value="pago">Pagos</option>
+            <option value="pendente">Pendentes</option>
+            <option value="atrasado">Atrasados</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Aluno</th><th>Plano</th><th>Referência</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Pagamento</th><th>Forma</th></tr></thead>
+              <tbody id="pagamentos-body">
+                <tr><td colspan="8"><div class="loading-overlay"><div class="loading-spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ─── MODAL: ALUNO DETALHE ───────────────────────────── -->
+  <div class="modal-overlay" id="modal-aluno">
+    <div class="modal" style="max-width:600px">
+      <div class="modal-header">
+        <div class="modal-title">👤 Dados do Aluno</div>
+        <button class="modal-close" onclick="closeModal('modal-aluno')">✕</button>
+      </div>
+      <div id="modal-aluno-body"></div>
+    </div>
+  </div>
+
+  <!-- ─── MODAL: STATUS ALUNO ───────────────────────────── -->
+  <div class="modal-overlay" id="modal-status">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Alterar Status</div>
+        <button class="modal-close" onclick="closeModal('modal-status')">✕</button>
+      </div>
+      <input type="hidden" id="status-aluno-id">
+      <div class="form-group">
+        <label class="form-label">Novo Status</label>
+        <select id="status-novo" class="form-control">
+          <option value="ativo">Ativo</option>
+          <option value="bloqueado">Bloqueado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="form-group" id="motivo-group">
+        <label class="form-label">Motivo (obrigatório ao bloquear)</label>
+        <input type="text" id="status-motivo" class="form-control" placeholder="Ex: Mensalidade em atraso">
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="confirmarStatus()" id="btn-confirm-status">
+        Confirmar
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── MODAL: NOVO TREINO ────────────────────────────── -->
+  <div class="modal-overlay" id="modal-novo-treino">
+    <div class="modal" style="max-width:720px">
+      <div class="modal-header">
+        <div class="modal-title">🏋️ Novo Treino</div>
+        <button class="modal-close" onclick="closeModal('modal-novo-treino')">✕</button>
+      </div>
+      <form onsubmit="submitTreino(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Aluno *</label>
+            <select id="treino-aluno" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nome do Treino *</label>
+            <input type="text" id="treino-nome" class="form-control" placeholder="Ex: Treino A – Peito e Tríceps" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tipo</label>
+            <select id="treino-tipo" class="form-control">
+              <option value="musculacao">Musculação</option>
+              <option value="funcional">Funcional</option>
+              <option value="cardio">Cardio</option>
+              <option value="hiit">HIIT</option>
+              <option value="mobilidade">Mobilidade</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nível</label>
+            <select id="treino-nivel" class="form-control">
+              <option value="iniciante">Iniciante</option>
+              <option value="intermediario">Intermediário</option>
+              <option value="avancado">Avançado</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Objetivo</label>
+            <input type="text" id="treino-objetivo" class="form-control" placeholder="Ex: Hipertrofia">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data de Início *</label>
+            <input type="date" id="treino-data" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observações</label>
+          <input type="text" id="treino-obs" class="form-control" placeholder="Informações adicionais...">
+        </div>
+
+        <div style="margin-top:20px;margin-bottom:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <label class="form-label" style="margin:0">Exercícios</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addExercicioRow()">+ Adicionar</button>
+          </div>
+          <div id="exercicios-rows"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%" id="btn-submit-treino">
+          ⚡ Criar Treino
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIBRAS -->
+  <button id="libras-btn" aria-label="LIBRAS">🤟</button>
+  <div id="libras-panel">
+    <div class="libras-title">🤟 LIBRAS</div>
+    <img src="assets/libras.png" alt="Alfabeto LIBRAS" style="width:100%;border-radius:8px"
+         onerror="this.style.display='none'">
+  </div>
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/professor.js"></script>
+</body>
+</html>

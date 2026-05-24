@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área do Aluno — Shockers Gym</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ─── Matricula Card ─────────────────────────────────── */
+    .matricula-card {
+      background: linear-gradient(135deg, var(--dark-2) 0%, rgba(255,214,0,.06) 100%);
+      border: 1px solid rgba(255,214,0,.2);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .matricula-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: rgba(255,214,0,.1);
+      border: 2px solid var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    .matricula-info h2 {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+    .matricula-number {
+      font-family: var(--font-title);
+      font-size: .85rem;
+      color: var(--yellow);
+      letter-spacing: .1em;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .matricula-meta {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: .85rem;
+      color: var(--gray-light);
+    }
+    .matricula-meta span { display: flex; align-items: center; gap: 5px; }
+
+    /* ─── Status Banner ──────────────────────────────────── */
+    .status-banner {
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: .95rem;
+      margin-bottom: 24px;
+    }
+    .status-banner.ativo   { background: rgba(52,199,89,.1);  border: 1px solid rgba(52,199,89,.3);  color: var(--green); }
+    .status-banner.bloqueado{ background: rgba(255,59,48,.1); border: 1px solid rgba(255,59,48,.3);  color: var(--red); }
+    .status-banner-icon { font-size: 1.6rem; }
+
+    /* ─── Payment card ───────────────────────────────────── */
+    .payment-card {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-3);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      transition: var(--transition);
+    }
+    .payment-card.pendente { border-color: rgba(255,149,0,.3); }
+    .payment-card.atrasado { border-color: rgba(255,59,48,.3); animation: pulseRed 2s ease-in-out infinite; }
+    @keyframes pulseRed {
+      0%, 100% { border-color: rgba(255,59,48,.3); }
+      50%       { border-color: rgba(255,59,48,.7); }
+    }
+    .payment-card.pago { border-color: rgba(52,199,89,.15); }
+    .payment-info h4 {
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .payment-info small { color: var(--gray-light); font-size: .8rem; }
+    .payment-value {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--yellow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="index.html">
+      <img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'">
+      <span>SHOCKERS GYM</span>
+    </a>
+    <div style="flex:1"></div>
+    <div class="navbar-actions">
+      <span style="color:var(--gray-light);font-size:.85rem;font-family:var(--font-title)">
+        👤 <span id="user-name-display">Aluno</span>
+      </span>
+      <button class="btn btn-ghost btn-sm" data-logout>Sair</button>
+    </div>
+    <button class="navbar-hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Minha Área</div>
+        <ul class="sidebar-nav">
+          <li><a href="#" class="active" onclick="showPage('inicio',this)">
+            <span class="nav-icon">🏠</span> Início
+          </a></li>
+          <li><a href="#" onclick="showPage('matricula',this)">
+            <span class="nav-icon">🎫</span> Minha Matrícula
+          </a></li>
+          <li><a href="#" onclick="showPage('treinos',this)">
+            <span class="nav-icon">🏋️</span> Meus Treinos
+          </a></li>
+          <li><a href="#" onclick="showPage('mensalidade',this)">
+            <span class="nav-icon">💳</span> Mensalidade
+          </a></li>
+        </ul>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Outros</div>
+        <ul class="sidebar-nav">
+          <li><a href="index.html"><span class="nav-icon">🌐</span> Site Público</a></li>
+          <li><a href="#" data-logout><span class="nav-icon">🚪</span> Sair</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+      <!-- ─── PAGE: INÍCIO ────────────────────────────────── -->
+      <div id="page-inicio">
+        <div class="page-header">
+          <h1 class="page-title">Olá, <span id="nome-display">Aluno</span>! ⚡</h1>
+          <p class="page-subtitle">Bem-vindo à sua área pessoal na Shockers Gym</p>
+        </div>
+
+        <div id="status-banner-container"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🎫</div>
+            <div class="stat-info">
+              <div class="stat-value" id="inicio-matricula">—</div>
+              <div class="stat-label">Matrícula</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+              <div class="stat-value" id="inicio-plano">—</div>
+              <div class="stat-label">Plano Atual</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🏋️</div>
+            <div class="stat-info">
+              <div class="stat-value" id="inicio-treinos">—</div>
+              <div class="stat-label">Treinos</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👨‍🏫</div>
+            <div class="stat-info">
+              <div class="stat-value" id="inicio-professor" style="font-size:1rem;font-family:var(--font-title)">—</div>
+              <div class="stat-label">Professor</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick treino preview -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🏋️</span> Treinos Ativos</div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('treinos',null)">Ver Todos</button>
+          </div>
+          <div id="inicio-treinos-preview">
+            <div class="loading-overlay"><div class="loading-spinner"></div></div>
+          </div>
+        </div>
+
+        <!-- Quick payment -->
+        <div class="card" style="margin-top:16px">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">💳</span> Mensalidade</div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('mensalidade',null)">Ver Detalhes</button>
+          </div>
+          <div id="inicio-pagamento-preview">
+            <div class="loading-overlay"><div class="loading-spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: MATRÍCULA ─────────────────────────────── -->
+      <div id="page-matricula" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Minha <span>Matrícula</span></h1>
+          <p class="page-subtitle">Seus dados de cadastro na academia</p>
+        </div>
+        <div id="matricula-content">
+          <div class="loading-overlay"><div class="loading-spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: TREINOS ───────────────────────────────── -->
+      <div id="page-treinos" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Meus <span>Treinos</span></h1>
+          <p class="page-subtitle">Treinos personalizados pelo seu professor</p>
+        </div>
+        <div id="treinos-aluno-grid" style="display:grid;gap:16px">
+          <div class="loading-overlay"><div class="loading-spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: MENSALIDADE ───────────────────────────── -->
+      <div id="page-mensalidade" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Minha <span>Mensalidade</span></h1>
+          <p class="page-subtitle">Gerencie seus pagamentos</p>
+        </div>
+        <div id="mensalidade-content">
+          <div class="loading-overlay"><div class="loading-spinner"></div></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ─── MODAL: PAGAMENTO ───────────────────────────────── -->
+  <div class="modal-overlay" id="modal-pagar">
+    <div class="modal" style="max-width:460px">
+      <div class="modal-header">
+        <div class="modal-title">💳 Pagar Mensalidade</div>
+        <button class="modal-close" onclick="closeModal('modal-pagar')">✕</button>
+      </div>
+
+      <div id="pagar-resumo" style="background:var(--dark-3);border-radius:var(--radius);padding:18px;margin-bottom:20px"></div>
+
+      <input type="hidden" id="pagar-id-pagamento">
+
+      <div class="form-group">
+        <label class="form-label">Forma de Pagamento *</label>
+        <select id="pagar-forma" class="form-control" required>
+          <option value="">Carregando formas...</option>
+        </select>
+      </div>
+
+      <div style="background:rgba(255,149,0,.08);border:1px solid rgba(255,149,0,.2);border-radius:var(--radius);padding:14px;margin-bottom:20px;font-size:.85rem;color:var(--orange)">
+        ⚠ Ao confirmar o pagamento, seu cadastro será ativado automaticamente se estiver bloqueado.
+      </div>
+
+      <button class="btn btn-primary" style="width:100%" id="btn-confirmar-pagamento" onclick="confirmarPagamento()">
+        ⚡ Confirmar Pagamento
+      </button>
+    </div>
+  </div>
+
+  <!-- LIBRAS -->
+  <button id="libras-btn" aria-label="LIBRAS">🤟</button>
+  <div id="libras-panel">
+    <div class="libras-title">🤟 LIBRAS</div>
+    <img src="assets/libras.png" alt="Alfabeto LIBRAS" style="width:100%;border-radius:8px"
+         onerror="this.style.display='none'">
+  </div>
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/aluno.js"></script>
+</body>
+</html>

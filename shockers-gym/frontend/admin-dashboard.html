@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Administrador — Shockers Gym</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── ADMIN-SPECIFIC TOKENS ─────────────────────────── */
+    .stat-card-inadimplente { border: 1px solid rgba(255,59,48,.4) !important; background: rgba(255,59,48,.05) !important; }
+    .dias-atraso-badge {
+      display:inline-block; padding:2px 10px; border-radius:20px;
+      font-family:var(--font-title); font-size:.75rem; font-weight:700;
+    }
+    .dias-atraso-badge.leve   { background:rgba(255,149,0,.15); color:var(--orange); }
+    .dias-atraso-badge.grave  { background:rgba(255,59,48,.15); color:var(--red); }
+    .dias-atraso-badge.critico{ background:rgba(255,59,48,.3);  color:#ff6b6b; border:1px solid rgba(255,59,48,.5); }
+    .unidade-card {
+      background: var(--dark-2);
+      border: 1px solid var(--gray);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .unidade-card:hover { border-color: rgba(255,214,0,.3); }
+    .unidade-card-header {
+      background: linear-gradient(135deg, var(--dark-3), var(--dark-2));
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--gray);
+    }
+    .unidade-card-body { padding: 20px 24px; }
+    .unidade-stat {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .unidade-stat:last-child { border-bottom: none; }
+    .unidade-stat .label { font-size:.82rem; color:var(--gray-light); font-family:var(--font-title); }
+    .unidade-stat .value { font-family:var(--font-title); font-weight:700; }
+    .badge-sem-treino { background:rgba(255,149,0,.12); color:var(--orange); border:1px solid rgba(255,149,0,.3); }
+    .badge-admin { background:rgba(255,214,0,.15); color:var(--yellow); border:1px solid rgba(255,214,0,.4);
+                   font-size:.7rem; padding:3px 10px; border-radius:20px; font-family:var(--font-title);
+                   font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .alert-banner {
+      background: rgba(255,214,0,.08);
+      border: 1px solid rgba(255,214,0,.25);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-title);
+    }
+    .alert-banner .alert-count {
+      background: var(--yellow);
+      color: var(--black);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-weight: 900;
+      font-size: .9rem;
+    }
+    .alert-banner-red { background:rgba(255,59,48,.08); border-color:rgba(255,59,48,.25); }
+    .alert-banner-red .alert-count { background:var(--red); color:#fff; }
+    .stat-card-highlight { border: 1px solid rgba(255,214,0,.3) !important; }
+    .stat-card-warn      { border: 1px solid rgba(255,149,0,.3) !important; }
+    .stat-card-danger    { border: 1px solid rgba(255,59,48,.3) !important; }
+
+    /* ── QUICK ASSIGN BUTTON ───────────────────────────── */
+    .btn-assign {
+      background: rgba(255,214,0,.12);
+      border: 1px solid rgba(255,214,0,.35);
+      color: var(--yellow);
+      font-family: var(--font-title);
+      font-size:.78rem; font-weight:700;
+      letter-spacing:.06em; text-transform:uppercase;
+      padding: 5px 12px; border-radius:6px;
+      cursor:pointer; transition: var(--transition);
+      white-space: nowrap;
+    }
+    .btn-assign:hover { background:rgba(255,214,0,.22); }
+
+    /* ── PROFESSOR CARD ────────────────────────────────── */
+    .prof-card {
+      background:var(--dark-2);
+      border-radius:var(--radius);
+      padding:18px 20px;
+      display:flex; align-items:center; gap:16px;
+      border:1px solid var(--gray);
+      transition:var(--transition);
+    }
+    .prof-card:hover { border-color:rgba(255,214,0,.25); }
+    .prof-avatar {
+      width:50px; height:50px; border-radius:50%;
+      background:var(--dark-3);
+      border:2px solid var(--yellow);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.3rem; flex-shrink:0;
+    }
+    .prof-info { flex:1; min-width:0; }
+    .prof-name { font-family:var(--font-title); font-weight:700; font-size:1rem; }
+    .prof-meta { font-size:.8rem; color:var(--gray-light); margin-top:2px; }
+    .prof-count {
+      background:var(--dark-3);
+      border:1px solid var(--gray);
+      border-radius:var(--radius);
+      padding:8px 16px;
+      text-align:center; flex-shrink:0;
+    }
+    .prof-count .num { font-family:var(--font-display); font-size:1.4rem; color:var(--yellow); line-height:1; }
+    .prof-count .lbl { font-size:.65rem; color:var(--gray-light); font-family:var(--font-title); text-transform:uppercase; }
+    .prof-actions { display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+
+    /* ── STATS EXTRAS ──────────────────────────────────── */
+    .stats-grid-6 { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+    /* ── FILTER TABS (sem professor etc) ───────────────── */
+    .filter-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .filter-tab {
+      padding:6px 16px;
+      border-radius:20px;
+      border:1px solid var(--gray);
+      background:transparent;
+      color:var(--gray-light);
+      font-family:var(--font-title);
+      font-size:.8rem; font-weight:700;
+      letter-spacing:.05em; text-transform:uppercase;
+      cursor:pointer; transition:var(--transition);
+    }
+    .filter-tab:hover, .filter-tab.active {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: rgba(255,214,0,.08);
+    }
+
+    /* ── MODAL atribuir professor ──────────────────────── */
+    .modal-assign-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+    .modal-assign-header .aluno-name { font-family:var(--font-display); font-size:1.4rem; color:var(--yellow); }
+    .modal-assign-header .aluno-sub  { font-size:.85rem; color:var(--gray-light); }
+    .prof-select-card {
+      background:var(--dark-3);
+      border:2px solid transparent;
+      border-radius:var(--radius);
+      padding:14px 16px;
+      display:flex; align-items:center; gap:14px;
+      cursor:pointer; transition:var(--transition);
+      margin-bottom:8px;
+    }
+    .prof-select-card:hover  { border-color:rgba(255,214,0,.4); }
+    .prof-select-card.selected { border-color:var(--yellow); background:rgba(255,214,0,.06); }
+    .prof-select-card .psc-avatar {
+      width:42px; height:42px; border-radius:50%;
+      background:var(--dark-2); border:2px solid var(--gray);
+      display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;
+    }
+    .prof-select-card .psc-info { flex:1; }
+    .prof-select-card .psc-name { font-family:var(--font-title); font-weight:700; }
+    .prof-select-card .psc-meta { font-size:.78rem; color:var(--gray-light); }
+    .prof-select-card .psc-load { font-size:.78rem; color:var(--orange); font-family:var(--font-title); }
+    .prof-select-card input[type=radio] { accent-color:var(--yellow); width:18px; height:18px; flex-shrink:0; }
+    .remove-prof-option {
+      border:1px dashed var(--gray);
+      background:transparent;
+      color:var(--red);
+    }
+    .remove-prof-option:hover { border-color:var(--red); background:rgba(255,59,48,.05); }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="index.html">
+      <img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'">
+      <span>SHOCKERS GYM</span>
+    </a>
+    <div style="flex:1"></div>
+    <div class="navbar-actions">
+      <span class="badge-admin">⚙ Admin</span>
+      <span style="color:var(--gray-light);font-size:.85rem;font-family:var(--font-title)">
+        👤 <span id="user-name-display">Administrador</span>
+      </span>
+      <button class="btn btn-ghost btn-sm" data-logout>Sair</button>
+    </div>
+    <button class="navbar-hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Menu Principal</div>
+        <ul class="sidebar-nav">
+          <li><a href="#" class="active" onclick="showPage('dashboard',this)">
+            <span class="nav-icon">📊</span> Dashboard
+          </a></li>
+          <li><a href="#" onclick="showPage('alunos',this)">
+            <span class="nav-icon">👥</span> Todos os Alunos
+          </a></li>
+          <li><a href="#" onclick="showPage('professores',this)">
+            <span class="nav-icon">🏋️</span> Professores
+          </a></li>
+          <li><a href="#" onclick="showPage('pagamentos',this)">
+            <span class="nav-icon">💳</span> Financeiro
+          </a></li>
+          <li><a href="#" onclick="showPage('inadimplentes',this)">
+            <span class="nav-icon">🚨</span> Inadimplentes
+          </a></li>
+          <li><a href="#" onclick="showPage('unidades',this)">
+            <span class="nav-icon">🏢</span> Unidades
+          </a></li>
+        </ul>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Outros</div>
+        <ul class="sidebar-nav">
+          <li><a href="index.html"><span class="nav-icon">🌐</span> Site Público</a></li>
+          <li><a href="#" data-logout><span class="nav-icon">🚪</span> Sair</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- ─── PAGE: DASHBOARD ──────────────────────────────── -->
+      <div id="page-dashboard">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard <span>Admin</span></h1>
+          <p class="page-subtitle">Visão geral completa da academia</p>
+        </div>
+
+        <!-- Alertas críticos -->
+        <div id="alertas-container"></div>
+
+        <!-- Stats principais -->
+        <div class="stats-grid stats-grid-6" id="stats-grid">
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-info"><div class="stat-value" id="s-total">—</div><div class="stat-label">Total Alunos</div></div></div>
+          <div class="stat-card"><div class="stat-icon green">✓</div><div class="stat-info"><div class="stat-value" id="s-ativos">—</div><div class="stat-label">Ativos</div></div></div>
+          <div class="stat-card stat-card-danger"><div class="stat-icon red">⚠</div><div class="stat-info"><div class="stat-value" id="s-bloq">—</div><div class="stat-label">Bloqueados</div></div></div>
+          <div class="stat-card stat-card-warn"><div class="stat-icon orange">👤</div><div class="stat-info"><div class="stat-value" id="s-sem-prof">—</div><div class="stat-label">Sem Professor</div></div></div>
+          <div class="stat-card"><div class="stat-icon">🏋️</div><div class="stat-info"><div class="stat-value" id="s-profs">—</div><div class="stat-label">Professores</div></div></div>
+          <div class="stat-card stat-card-highlight"><div class="stat-icon">💰</div><div class="stat-info"><div class="stat-value" id="s-receita">—</div><div class="stat-label">Receita/Mês</div></div></div>
+        </div>
+
+        <!-- Alunos sem professor (destaque) -->
+        <div class="card" id="card-sem-prof" style="display:none">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">⚡</span> Alunos Sem Professor <span id="badge-sem-prof-count" class="badge badge-sem-prof" style="margin-left:8px"></span></div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('alunos',null);setFilter('semProfessor')">Ver Todos</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Aluno</th><th>Plano</th><th>Unidade</th><th>Matrícula</th><th>Ação</th></tr></thead>
+              <tbody id="sem-prof-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Alunos recentes -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">👥</span> Alunos Recentes</div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('alunos',null)">Ver Todos</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Aluno</th><th>Plano</th><th>Professor</th><th>Status</th><th>Matrícula</th><th>Ações</th></tr></thead>
+              <tbody id="recent-body">
+                <tr><td colspan="6" class="loading-overlay"><div class="loading-spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: ALUNOS ─────────────────────────────────── -->
+      <div id="page-alunos" class="hidden">
+        <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px">
+          <button class="btn btn-primary" onclick="openModal('modal-matricular-aluno');initMatricularModal()">+ Matricular Aluno</button>
+
+        <!-- Filtros rápidos -->
+        <div class="filter-tabs" id="aluno-filter-tabs">
+          <button class="filter-tab active" onclick="setAlunoFilter('todos',this)">Todos</button>
+          <button class="filter-tab" onclick="setAlunoFilter('ativo',this)">Ativos</button>
+          <button class="filter-tab" onclick="setAlunoFilter('bloqueado',this)">Bloqueados</button>
+          <button class="filter-tab" id="btn-filter-semprofessor" onclick="setAlunoFilter('semProfessor',this)">Sem Professor <span id="badge-sem-prof2" class="badge badge-sem-prof" style="margin-left:4px;font-size:.65rem"></span></button>
+          <button class="filter-tab" onclick="setAlunoFilter('semTreino',this)">Sem Treino</button>
+        </div>
+
+        <div class="search-bar">
+          <input type="text" class="form-control" id="aluno-search"
+                 placeholder="🔍 Buscar por nome, CPF ou e-mail..."
+                 oninput="renderAlunosTable()">
+          <select class="form-control filter-select" id="aluno-filter-unidade" onchange="renderAlunosTable()">
+            <option value="">Todas as unidades</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aluno</th>
+                  <th>CPF</th>
+                  <th>Plano</th>
+                  <th>Professor</th>
+                  <th>Treinos</th>
+                  <th>Status</th>
+                  <th>Matrícula</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="alunos-body">
+                <tr><td colspan="8"><div class="loading-overlay"><div class="loading-spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: PROFESSORES ────────────────────────────── -->
+      <div id="page-professores" class="hidden">
+        <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+          <div>
+            <h1 class="page-title">Gestão de <span>Professores</span></h1>
+            <p class="page-subtitle">Cadastre, gerencie e distribua alunos entre professores</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-novo-prof');initNovoProfModal()">+ Novo Professor</button>
+        </div>
+
+        <div id="professores-grid" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(380px,1fr))">
+          <div class="loading-overlay"><div class="loading-spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: FINANCEIRO ─────────────────────────────── -->
+      <div id="page-pagamentos" class="hidden">
+        <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+          <div>
+            <h1 class="page-title">Financeiro <span>Global</span></h1>
+            <p class="page-subtitle">Controle todas as mensalidades e cobranças da academia</p>
+          </div>
+          <button class="btn btn-outline" onclick="openModal('modal-gerar-cobranca');loadPlanos()">+ Gerar Cobrança</button>
+        </div>
+
+        <div class="search-bar">
+          <select class="form-control filter-select" id="pg-filter-status" onchange="loadPagamentos()">
+            <option value="">Todos</option>
+            <option value="pendente">Pendentes</option>
+            <option value="atrasado">Atrasados</option>
+            <option value="pago">Pagos</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aluno</th><th>Plano</th><th>Referência</th>
+                  <th>Vencimento</th><th>Valor</th><th>Status</th>
+                  <th>Pgto</th><th>Forma</th><th>Unidade</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="pagamentos-body">
+                <tr><td colspan="10"><div class="loading-overlay"><div class="loading-spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: INADIMPLENTES ──────────────────────────── -->
+      <div id="page-inadimplentes" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Alunos <span>Inadimplentes</span></h1>
+          <p class="page-subtitle">Pagamentos atrasados — tome ação antes do bloqueio automático</p>
+        </div>
+
+        <div id="inadimplentes-stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🚨</span> Cobranças Vencidas e Pendentes</div>
+            <button class="btn btn-outline btn-sm" onclick="loadInadimplentes()">↺ Atualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aluno</th><th>Contato</th><th>Unidade</th>
+                  <th>Referência</th><th>Vencimento</th><th>Atraso</th>
+                  <th>Valor</th><th>Status</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="inadimplentes-body">
+                <tr><td colspan="9"><div class="loading-overlay"><div class="loading-spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: UNIDADES ───────────────────────────────── -->
+      <div id="page-unidades" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Nossas <span>Unidades</span></h1>
+          <p class="page-subtitle">Informações e desempenho de cada unidade da rede</p>
+        </div>
+        <div id="unidades-grid" style="display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">
+          <div class="loading-overlay"><div class="loading-spinner"></div></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MODAIS
+  ════════════════════════════════════════════════════════════ -->
+
+  <!-- MODAL: Atribuir / Trocar Professor -->
+  <div class="modal-overlay" id="modal-atribuir-prof">
+    <div class="modal" style="max-width:500px">
+      <div class="modal-header">
+        <div class="modal-title">👤 Atribuir Professor</div>
+        <button class="modal-close" onclick="closeModal('modal-atribuir-prof')">✕</button>
+      </div>
+      <input type="hidden" id="ap-aluno-id">
+      <div class="modal-assign-header">
+        <div>
+          <div class="aluno-name" id="ap-aluno-nome"></div>
+          <div class="aluno-sub" id="ap-aluno-sub"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;font-family:var(--font-title);color:var(--gray-light);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em">
+        Selecione o professor:
+      </div>
+      <div id="ap-prof-list" style="max-height:340px;overflow-y:auto;padding-right:4px"></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="confirmarAtribuicao()" id="btn-confirmar-atrib">
+        ⚡ Confirmar
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Aluno detalhe / status -->
+  <div class="modal-overlay" id="modal-aluno-admin">
+    <div class="modal" style="max-width:600px">
+      <div class="modal-header">
+        <div class="modal-title">👤 Dados do Aluno</div>
+        <button class="modal-close" onclick="closeModal('modal-aluno-admin')">✕</button>
+      </div>
+      <div id="modal-aluno-admin-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Alterar status aluno -->
+  <div class="modal-overlay" id="modal-status-admin">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Alterar Status do Aluno</div>
+        <button class="modal-close" onclick="closeModal('modal-status-admin')">✕</button>
+      </div>
+      <input type="hidden" id="sa-aluno-id">
+      <div class="form-group">
+        <label class="form-label">Aluno</label>
+        <div id="sa-aluno-nome" style="font-family:var(--font-title);font-size:1rem;color:var(--yellow)"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Novo Status</label>
+        <select id="sa-status" class="form-control" onchange="toggleMotivoAdmin()">
+          <option value="ativo">Ativo</option>
+          <option value="bloqueado">Bloqueado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="form-group" id="sa-motivo-group" style="display:none">
+        <label class="form-label">Motivo (obrigatório)</label>
+        <input type="text" id="sa-motivo" class="form-control" placeholder="Ex: Mensalidade em atraso">
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="confirmarStatusAdmin()" id="btn-status-admin">
+        Confirmar
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Novo Professor -->
+  <div class="modal-overlay" id="modal-novo-prof">
+    <div class="modal" style="max-width:600px">
+      <div class="modal-header">
+        <div class="modal-title">🏋️ Cadastrar Professor</div>
+        <button class="modal-close" onclick="closeModal('modal-novo-prof')">✕</button>
+      </div>
+      <form onsubmit="submitNovoProfessor(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nome *</label>
+            <input type="text" id="np-nome" class="form-control" placeholder="Nome completo" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">E-mail *</label>
+            <input type="email" id="np-email" class="form-control" placeholder="email@shockersgym.com" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Senha *</label>
+            <input type="password" id="np-senha" class="form-control" placeholder="Senha de acesso" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CPF *</label>
+            <input type="text" id="np-cpf" class="form-control" placeholder="000.000.000-00" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">CREF</label>
+            <input type="text" id="np-cref" class="form-control" placeholder="CREF 00000-G/SP">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Especialidade</label>
+            <input type="text" id="np-especialidade" class="form-control" placeholder="Ex: Musculação e Hipertrofia">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Formação</label>
+            <input type="text" id="np-formacao" class="form-control" placeholder="Ex: Ed. Física – USP">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Unidade *</label>
+            <select id="np-unidade" class="form-control" required></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Telefone</label>
+            <input type="text" id="np-telefone" class="form-control" placeholder="(11) 9xxxx-xxxx">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data de Nascimento</label>
+            <input type="date" id="np-datanasc" class="form-control">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%" id="btn-submit-prof">
+          ⚡ Cadastrar Professor
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmar Pagamento (admin) -->
+  <div class="modal-overlay" id="modal-confirmar-pag">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-header">
+        <div class="modal-title">💳 Confirmar Pagamento</div>
+        <button class="modal-close" onclick="closeModal('modal-confirmar-pag')">✕</button>
+      </div>
+      <input type="hidden" id="cpag-id">
+      <div id="cpag-info" style="margin-bottom:16px;font-family:var(--font-title);color:var(--gray-light)"></div>
+      <div class="form-group">
+        <label class="form-label">Forma de Pagamento</label>
+        <select id="cpag-forma" class="form-control"></select>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="confirmarPagamento()" id="btn-confirmar-pag">
+        ✓ Confirmar Pagamento
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Gerar Cobrança -->
+  <div class="modal-overlay" id="modal-gerar-cobranca">
+    <div class="modal" style="max-width:460px">
+      <div class="modal-header">
+        <div class="modal-title">💳 Gerar Cobrança</div>
+        <button class="modal-close" onclick="closeModal('modal-gerar-cobranca')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Aluno (ID)</label>
+        <input type="number" id="gc-aluno-id" class="form-control" placeholder="ID do aluno" min="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Plano</label>
+        <select id="gc-plano" class="form-control"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Referência (AAAA-MM)</label>
+          <input type="month" id="gc-ref" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vencimento</label>
+          <input type="date" id="gc-venc" class="form-control">
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="submitGerarCobranca()" id="btn-gerar-cob">
+        ⚡ Gerar Cobrança
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Matricular Aluno (Admin) -->
+  <div class="modal-overlay" id="modal-matricular-aluno">
+    <div class="modal" style="max-width:660px">
+      <div class="modal-header">
+        <div class="modal-title">👥 Matricular Novo Aluno</div>
+        <button class="modal-close" onclick="closeModal('modal-matricular-aluno')">✕</button>
+      </div>
+      <!-- Step indicator -->
+      <div style="display:flex;align-items:center;gap:0;margin-bottom:24px" id="ma-steps">
+        <div class="ma-step active" id="ma-dot-1" style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--yellow);color:var(--black);font-family:var(--font-title);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.85rem">1</div>
+          <span style="font-family:var(--font-title);font-size:.8rem;color:var(--yellow)">Dados Pessoais</span>
+        </div>
+        <div style="flex:1;height:2px;background:var(--gray);margin:0 10px" id="ma-line-1"></div>
+        <div id="ma-dot-2" style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--gray);color:var(--gray-light);font-family:var(--font-title);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.85rem">2</div>
+          <span style="font-family:var(--font-title);font-size:.8rem;color:var(--gray-light)">Plano & Professor</span>
+        </div>
+        <div style="flex:1;height:2px;background:var(--gray);margin:0 10px" id="ma-line-2"></div>
+        <div id="ma-dot-3" style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--gray);color:var(--gray-light);font-family:var(--font-title);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.85rem">3</div>
+          <span style="font-family:var(--font-title);font-size:.8rem;color:var(--gray-light)">Confirmar</span>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="ma-step-1">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nome Completo *</label>
+            <input type="text" id="ma-nome" class="form-control" placeholder="Nome do aluno" required></div>
+          <div class="form-group"><label class="form-label">E-mail *</label>
+            <input type="email" id="ma-email" class="form-control" placeholder="aluno@email.com" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Senha *</label>
+            <input type="password" id="ma-senha" class="form-control" placeholder="Mínimo 6 caracteres" required minlength="6"></div>
+          <div class="form-group"><label class="form-label">CPF *</label>
+            <input type="text" id="ma-cpf" class="form-control" placeholder="000.000.000-00" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Data de Nascimento *</label>
+            <input type="date" id="ma-datanasc" class="form-control" required></div>
+          <div class="form-group"><label class="form-label">Sexo *</label>
+            <select id="ma-sexo" class="form-control" required>
+              <option value="">Selecione</option>
+              <option value="M">Masculino</option>
+              <option value="F">Feminino</option>
+              <option value="O">Outro</option>
+            </select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Telefone</label>
+            <input type="text" id="ma-telefone" class="form-control" placeholder="(11) 9xxxx-xxxx"></div>
+          <div class="form-group"><label class="form-label">Restrição Médica</label>
+            <input type="text" id="ma-restricao" class="form-control" placeholder="Ex: Problema no joelho"></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="maNextStep(2)">Próximo →</button>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="ma-step-2" class="hidden">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Unidade *</label>
+            <select id="ma-unidade" class="form-control" required onchange="loadProfessorByUnidade()"></select></div>
+          <div class="form-group"><label class="form-label">Plano *</label>
+            <select id="ma-plano" class="form-control" required></select></div>
+        </div>
+        <div class="form-group"><label class="form-label">Professor</label>
+          <select id="ma-professor" class="form-control">
+            <option value="">— Atribuir depois —</option>
+          </select></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Objetivo</label>
+            <select id="ma-objetivo" class="form-control">
+              <option value="">Selecione</option>
+              <option>Hipertrofia</option><option>Emagrecimento</option>
+              <option>Condicionamento</option><option>Saúde e qualidade de vida</option>
+              <option>Reabilitação</option><option>Outro</option>
+            </select></div>
+          <div class="form-group"><label class="form-label">Peso (kg)</label>
+            <input type="number" id="ma-peso" class="form-control" placeholder="Ex: 75.5" step="0.1"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Altura (cm)</label>
+          <input type="number" id="ma-altura" class="form-control" placeholder="Ex: 175" style="max-width:180px"></div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button class="btn btn-ghost" style="flex:1" onclick="maNextStep(1)">← Voltar</button>
+          <button class="btn btn-primary" style="flex:2" onclick="maNextStep(3)">Revisar →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="ma-step-3" class="hidden">
+        <div id="ma-resumo" style="background:var(--dark-3);border-radius:var(--radius);padding:20px;margin-bottom:20px"></div>
+        <div style="display:flex;gap:12px">
+          <button class="btn btn-ghost" style="flex:1" onclick="maNextStep(2)">← Editar</button>
+          <button class="btn btn-primary" style="flex:2" onclick="submitMatricularAluno()" id="btn-matricular">
+            ⚡ Confirmar Matrícula
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIBRAS -->
+  <button id="libras-btn" aria-label="LIBRAS">🤟</button>
+  <div id="libras-panel">
+    <div class="libras-title">🤟 LIBRAS</div>
+    <img src="assets/libras.png" alt="Alfabeto LIBRAS" style="width:100%;border-radius:8px"
+         onerror="this.style.display='none'">
+  </div>
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

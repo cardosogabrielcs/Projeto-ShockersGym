@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shockers Gym — Transforme Seu Corpo. Encontre Sua Força.</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+
+<!-- Adicione antes de </body> no HTML -->
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper>
+    <div class="vw-plugin-top-wrapper"></div>
+  </div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+
+<body>
+
+  <!-- ─── NAVBAR ──────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <a class="navbar-brand" href="index.html">
+      <img src="assets/logo.png" alt="Shockers Gym Logo" onerror="this.style.display='none'">
+      <span>SHOCKERS GYM</span>
+    </a>
+
+    <ul class="navbar-nav">
+      <li><a href="#inicio" class="active">Início</a></li>
+      <li><a href="#planos">Planos</a></li>
+      <li><a href="#aulas">Aulas</a></li>
+      <li><a href="#treinadores">Treinadores</a></li>
+      <li><a href="#unidades">Unidades</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+
+    <div class="navbar-actions">
+      <a href="login.html" class="btn btn-outline btn-sm">Entrar</a>
+      <a href="login.html#cadastro" class="btn btn-primary btn-sm">Matricule-se Agora</a>
+    </div>
+
+    <button class="navbar-hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ─── MOBILE MENU ──────────────────────────────────────── -->
+  <div class="mobile-menu" id="mobileMenu">
+    <ul>
+      <li><a href="#inicio">Início</a></li>
+      <li><a href="#planos">Planos</a></li>
+      <li><a href="#aulas">Aulas</a></li>
+      <li><a href="#treinadores">Treinadores</a></li>
+      <li><a href="#unidades">Unidades</a></li>
+      <li><a href="#contato">Contato</a></li>
+      <li><a href="login.html" class="btn btn-outline" style="display:block;text-align:center">Entrar</a></li>
+      <li><a href="login.html#cadastro" class="btn btn-primary" style="display:block;text-align:center;margin-top:8px">Matricule-se</a></li>
+    </ul>
+  </div>
+
+  <!-- ─── HERO ─────────────────────────────────────────────── -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg">
+      <img src="assets/academia_2.jpg" alt="Academia" class="hero-img" onerror="this.style.display='none'">
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-logo">
+        <img src="assets/logo.png" alt="Shockers Gym" onerror="this.style.display='none'">
+      </div>
+      <div class="hero-tagline">
+        <span class="hero-line1">TRANSFORME SEU CORPO.</span>
+        <span class="hero-line2">ENCONTRE SUA FORÇA.</span>
+      </div>
+      <p class="hero-sub">A academia que vai além do treino. Ciência, dedicação e resultados reais.</p>
+      <div class="hero-cta">
+        <a href="login.html#cadastro" class="btn btn-primary btn-lg">⚡ Matricule-se Agora</a>
+        <a href="#planos" class="btn btn-outline btn-lg">Ver Planos</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="hs-val">3</span><span class="hs-label">Unidades</span></div>
+        <div class="hero-stat"><span class="hs-val">500+</span><span class="hs-label">Alunos</span></div>
+        <div class="hero-stat"><span class="hs-val">15+</span><span class="hs-label">Professores</span></div>
+        <div class="hero-stat"><span class="hs-val">5★</span><span class="hs-label">Avaliação</span></div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Role para baixo</span>
+      <div class="scroll-arrow">↓</div>
+    </div>
+  </section>
+
+  <!-- ─── BENEFÍCIOS ────────────────────────────────────────── -->
+  <section class="benefits">
+    <div class="container">
+      <div class="benefits-grid">
+        <div class="benefit-item">
+          <div class="benefit-icon">💪</div>
+          <h4>Equipamentos Premium</h4>
+          <p>Aparelhos de última geração para maximizar seus resultados</p>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🎯</div>
+          <h4>Treino Personalizado</h4>
+          <p>Plano exclusivo criado pelo seu professor para seus objetivos</p>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">📊</div>
+          <h4>Avaliação Física</h4>
+          <p>Acompanhamento completo da sua evolução com dados precisos</p>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">♿</div>
+          <h4>Acessibilidade</h4>
+          <p>Ambiente inclusivo com suporte a LIBRAS para todos</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PLANOS ────────────────────────────────────────────── -->
+  <section class="plans-section" id="planos">
+    <div class="container">
+      <div class="section-header">
+        <h2>NOSSOS <span class="text-yellow">PLANOS</span></h2>
+        <p>Escolha o plano ideal para o seu objetivo</p>
+      </div>
+      <div class="plans-grid" id="plans-grid">
+        <div class="loading-overlay"><div class="loading-spinner"></div><span>Carregando planos...</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── AULAS ─────────────────────────────────────────────── -->
+  <section class="classes-section" id="aulas">
+    <div class="container">
+      <div class="section-header">
+        <h2>NOSSAS <span class="text-yellow">AULAS</span></h2>
+        <p>Modalidades para todos os níveis e objetivos</p>
+      </div>
+      <div class="classes-grid">
+        <div class="class-card">
+          <div class="class-icon">🏋️</div>
+          <h4>Musculação</h4>
+          <p>Treino resistido com equipamentos completos para hipertrofia e força</p>
+        </div>
+        <div class="class-card featured">
+          <div class="class-badge">Popular</div>
+          <div class="class-icon">⚡</div>
+          <h4>HIIT</h4>
+          <p>Treino intervalado de alta intensidade para queima calórica máxima</p>
+        </div>
+        <div class="class-card">
+          <div class="class-icon">🔥</div>
+          <h4>Funcional</h4>
+          <p>Exercícios que melhoram a performance no dia a dia e na vida esportiva</p>
+        </div>
+        <div class="class-card">
+          <div class="class-icon">🚴</div>
+          <h4>Spinning</h4>
+          <p>Pedalada em grupo com música e instrutores motivadores</p>
+        </div>
+        <div class="class-card">
+          <div class="class-icon">🧘</div>
+          <h4>Mobilidade</h4>
+          <p>Aulas focadas em flexibilidade, postura e bem-estar articular</p>
+        </div>
+        <div class="class-card featured">
+          <div class="class-badge">Novo</div>
+          <div class="class-icon">🏃</div>
+          <h4>CrossFit</h4>
+          <p>Treino metabólico cruzado para condicionamento físico completo</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOTOS ──────────────────────────────────────────────── -->
+  <section class="gallery-section">
+    <div class="gallery-grid">
+      <div class="gallery-item tall">
+        <img src="assets/estrutura_academia.webp" alt="Academia" onerror="this.style.background='#1a1a1a'">
+        <div class="gallery-overlay"><span>Nossa estrutura</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="assets/equipamentos_premium.png" alt="Equipamentos" onerror="this.style.background='#1a1a1a'">
+        <div class="gallery-overlay"><span>Equipamentos Premium</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="assets/treino.jpg" alt="Treino" onerror="this.style.background='#1a1a1a'">
+        <div class="gallery-overlay"><span>Seu treino começa aqui</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TREINADORES ───────────────────────────────────────── -->
+  <section class="trainers-section" id="treinadores">
+    <div class="container">
+      <div class="section-header">
+        <h2>NOSSOS <span class="text-yellow">TREINADORES</span></h2>
+        <p>Especialistas dedicados à sua evolução</p>
+      </div>
+      <div class="trainers-grid">
+        <div class="trainer-card">
+          <div class="trainer-img-wrap">
+            <img src="assets/carlos_mendes.png" alt="Carlos Mendes" onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'220\'><rect fill=\'%231a1a1a\' width=\'200\' height=\'220\'/><text x=\'100\' y=\'120\' text-anchor=\'middle\' fill=\'%23FFD600\' font-size=\'60\'>👤</text></svg>'">
+          </div>
+          <div class="trainer-info">
+            <h4>Carlos Mendes</h4>
+            <span class="trainer-role">Musculação & Hipertrofia</span>
+            <span class="trainer-cref">CREF 12345-G/SP</span>
+            <p>Especialista em hipertrofia e definição muscular. Formado pela USP.</p>
+          </div>
+        </div>
+        <div class="trainer-card">
+          <div class="trainer-img-wrap">
+            <img src="assets/fernanda_lima.png" alt="Fernanda Lima" onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'220\'><rect fill=\'%231a1a1a\' width=\'200\' height=\'220\'/><text x=\'100\' y=\'120\' text-anchor=\'middle\' fill=\'%23FFD600\' font-size=\'60\'>👤</text></svg>'">
+          </div>
+          <div class="trainer-info">
+            <h4>Fernanda Lima</h4>
+            <span class="trainer-role">Funcional & HIIT</span>
+            <span class="trainer-cref">CREF 23456-G/SP</span>
+            <p>Especialista em treinamento funcional. Formada pela UNICAMP.</p>
+          </div>
+        </div>
+        <div class="trainer-card">
+          <div class="trainer-img-wrap">
+            <img src="assets/ricardo_souza.png" alt="Ricardo Souza" onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'220\'><rect fill=\'%231a1a1a\' width=\'200\' height=\'220\'/><text x=\'100\' y=\'120\' text-anchor=\'middle\' fill=\'%23FFD600\' font-size=\'60\'>👤</text></svg>'">
+          </div>
+          <div class="trainer-info">
+            <h4>Ricardo Souza</h4>
+            <span class="trainer-role">CrossFit & Condicionamento</span>
+            <span class="trainer-cref">CREF 34567-G/SP</span>
+            <p>Especialista em CrossFit. Formado pela Mackenzie.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── UNIDADES ──────────────────────────────────────────── -->
+  <section class="units-section" id="unidades">
+    <div class="container">
+      <div class="section-header">
+        <h2>NOSSAS <span class="text-yellow">UNIDADES</span></h2>
+        <p>Encontre a unidade mais próxima de você</p>
+      </div>
+      <div class="units-grid" id="units-grid">
+        <div class="loading-overlay"><div class="loading-spinner"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA FINAL ─────────────────────────────────────────── -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <div class="cta-bolt">⚡</div>
+        <h2>PRONTO PARA <span class="text-yellow">SE SUPERAR?</span></h2>
+        <p>Junte-se a centenas de alunos que já transformaram suas vidas na Shockers Gym</p>
+        <a href="login.html#cadastro" class="btn btn-primary btn-lg">Começar Agora — É Grátis</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ────────────────────────────────────────────── -->
+  <footer class="footer" id="contato">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/logo.png" alt="Logo" style="height:50px" onerror="this.style.display='none'">
+          <p class="footer-tagline">TRANSFORME SEU CORPO.<br>ENCONTRE SUA FORÇA.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Facebook">f</a>
+            <a href="#" aria-label="Instagram">📷</a>
+            <a href="#" aria-label="Twitter">𝕏</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Links Rápidos</h5>
+          <ul>
+            <li><a href="#planos">Planos</a></li>
+            <li><a href="#aulas">Aulas</a></li>
+            <li><a href="#treinadores">Treinadores</a></li>
+            <li><a href="#unidades">Unidades</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Acesso</h5>
+          <ul>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="login.html#cadastro">Cadastro</a></li>
+            <li><a href="aluno-dashboard.html">Área do Aluno</a></li>
+            <li><a href="professor-dashboard.html">Área do Professor</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Contato</h5>
+          <ul class="contact-list">
+            <li>📞 (11) 3000-0001</li>
+            <li>✉️ contato@shockersgym.com.br</li>
+            <li>📍 Av. Paulista, 1000 – SP</li>
+          </ul>
+          <div class="footer-accessibility">
+            <button id="libras-btn" title="Acessibilidade em LIBRAS" aria-label="Abrir painel de LIBRAS">🤟</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 Shockers Gym. Todos os direitos reservados. | PIM III – ADS – UNIP</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── LIBRAS PANEL ──────────────────────────────────────── -->
+  <div id="libras-panel">
+    <div class="libras-title">🤟 LIBRAS</div>
+    <p style="font-size:.8rem;color:var(--gray-light);margin-bottom:12px">Alfabeto em Língua Brasileira de Sinais</p>
+    <img src="assets/libras.png" alt="Alfabeto LIBRAS" style="width:100%;border-radius:8px" onerror="this.style.display='none'">
+    <div style="margin-top:12px;font-size:.8rem;color:var(--gray-light)">
+      ♿ Nosso site e atendimento são acessíveis a pessoas com deficiência auditiva.
+    </div>
+  </div>
+
+  <!-- ─── TOAST ─────────────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
